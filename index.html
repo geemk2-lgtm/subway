@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>to hongdae ipgu</title>
+<meta name="claude:search" content="to hongdae ipgu is a 3D endless runner horror game for phones, set on the last Line 2 subway train in Seoul. The player swipes to dodge, hop and duck past commuters who slowly become uncanny, collects gold tokens, and races to the one empty glowing seat in every car. Dark green cinematic train interior, a score, combo multipliers, an express boost and a restart button. Similar to Subway Surfers with a creepy mood.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#04110d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%2300a84d'/%3E%3Ctext x='16' y='23' font-size='20' font-weight='800' font-family='sans-serif' text-anchor='middle' fill='%23fff'%3E2%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@500;700;800&family=Hahmlet:wght@500;700&display=swap">
+<style>
+:root{--paper:#f4f6ef;--green:#00a84d;--gold:#ffc561;--ink:#14201b;--sans:"Gothic A1","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;--serif:"Hahmlet","Nanum Myeongjo","Noto Serif KR",Georgia,serif;
+--t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;min-width:0;margin:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none;background:#04110d;color-scheme:dark}
+body{position:fixed;inset:0;color:var(--paper);font:500 16px/1.45 var(--sans);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
+canvas#view{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+button{font:700 17px/1 var(--sans);color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+
+/* hud */
+#hud{position:absolute;inset:0;pointer-events:none;padding:calc(14px + var(--t)) 18px;transition:opacity .3s}
+#hud.off{opacity:0}
+#line{position:relative;height:16px;margin:0 56px 0 4px}
+#line::before{content:"";position:absolute;left:0;right:0;top:7px;height:2px;background:rgba(244,246,239,.28)}
+#dots{position:absolute;inset:0;display:flex;justify-content:space-between;align-items:center}
+#dots i{width:5px;height:5px;margin:0 -2.5px;border-radius:9px;background:#7d8c84;z-index:1}
+#dots i.done{background:var(--green)}#dots i.end{width:11px;height:11px;margin:0 -5.5px;background:none;border:2.5px solid var(--gold)}
+#train{position:absolute;top:2px;width:22px;height:12px;margin-left:-11px;border-radius:6px;background:var(--green);border:2px solid var(--paper);z-index:2}
+#pause{position:absolute;right:10px;top:calc(var(--t) + 0px);width:48px;height:48px;pointer-events:auto;display:grid;place-items:center}
+#pause::before{content:"";width:13px;height:16px;border:solid var(--paper);border-width:0 4px}
+#next{display:flex;gap:7px;align-items:baseline;margin:6px 4px 0;font-size:13px;text-shadow:0 1px 6px #000a}
+#next b{font-weight:800;font-size:15px}#next span{opacity:.75}
+#seat{margin-left:auto;color:var(--gold);font-weight:700;opacity:1!important;font-variant-numeric:tabular-nums}
+#seat.near{font-size:16px;animation:pulse .5s infinite alternate}
+#big{display:flex;align-items:center;gap:12px;margin-top:12px}
+#score{font:800 44px/1 var(--sans);letter-spacing:-.02em;font-variant-numeric:tabular-nums;text-shadow:0 2px 18px #000b;transform-origin:0 50%}
+#mult{--m:0deg;position:relative;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font:800 18px/1 var(--sans);background:radial-gradient(#0a1c15 57%,#0000 59%),conic-gradient(var(--gold) var(--m),rgba(244,246,239,.2) 0)}
+#mult.exp{color:var(--ink);background:radial-gradient(var(--gold) 57%,#0000 59%),conic-gradient(var(--paper) var(--m),rgba(244,246,239,.2) 0)}
+.bump{animation:bump .22s ease-out}
+@keyframes bump{40%{transform:scale(1.13)}}
+@keyframes pulse{to{opacity:.55}}
+#pops{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.pop{position:absolute;top:43%;transform:translate(-50%,0);font:800 26px/1 var(--sans);color:var(--gold);text-align:center;text-shadow:0 2px 14px #000c;animation:rise .85s cubic-bezier(.1,.8,.3,1) both;white-space:nowrap}
+.pop span{display:block;font-size:19px;margin-top:5px;color:var(--paper)}
+.pop.close{color:#8dffc6;font-size:34px}.pop.mult{font-size:74px;left:50%!important;top:30%}
+.pop.big{font-family:var(--serif);font-weight:700;font-size:96px;left:50%!important;top:27%;color:#fff}.pop.big span{font:800 24px/1 var(--sans);color:var(--gold)}
+@keyframes rise{0%{opacity:0;transform:translate(-50%,28px) scale(.55)}18%{opacity:1;transform:translate(-50%,0) scale(1.1)}60%{opacity:1}100%{opacity:0;transform:translate(-50%,-64px) scale(1)}}
+#say{position:absolute;left:24px;right:24px;bottom:calc(34px + var(--b));text-align:center;font:500 19px/1.4 var(--serif);text-shadow:0 1px 14px #000,0 0 4px #000;opacity:0;transition:opacity .35s;pointer-events:none;text-wrap:balance}
+#say.on{opacity:1}#say.bad{color:#ffb3a0}
+#hint{position:absolute;inset:auto 0 24%;display:grid;justify-items:center;gap:18px;opacity:0;transition:opacity .15s;pointer-events:none;font-weight:800;font-size:22px;text-shadow:0 2px 14px #000}
+#hint.on{opacity:1}
+#hint i{width:46px;height:46px;border-radius:50%;background:rgba(255,197,97,.95);box-shadow:0 0 0 10px rgba(255,197,97,.25)}
+#hint.side i{animation:hs 1.1s infinite ease-in-out}#hint.up i{animation:hu .85s infinite}#hint.down i{animation:hd .85s infinite}
+@keyframes hs{0%,100%{transform:translateX(-64px)}50%{transform:translateX(64px)}}
+@keyframes hu{0%{transform:translateY(34px)}70%,100%{transform:translateY(-50px)}}@keyframes hd{0%{transform:translateY(-50px)}70%,100%{transform:translateY(34px)}}
+
+/* title */
+.full{position:absolute;inset:0;display:flex;flex-direction:column;padding:calc(26px + var(--t)) 26px calc(26px + var(--b))}
+#title{background:linear-gradient(#04110de6,#04110d80 34%,#04110d00 52%,#04110d00 72%,#04110dcc);pointer-events:none}
+#title button{pointer-events:auto}
+#title p{font-size:15px}
+#title h1{font:700 clamp(50px,16.5vw,92px)/.94 var(--serif);letter-spacing:-.045em;margin:14px 0 16px -3px}
+.rail{display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px}
+.rail::before{content:"2";width:30px;height:30px;border-radius:50%;background:var(--green);display:grid;place-items:center;font-weight:800;font-size:18px;line-height:1;padding-top:1px}
+.rail::after{content:"";height:3px;flex:1;margin-right:-26px;background:var(--green)}
+.go{width:100%;max-width:440px;min-height:62px;align-self:center;background:var(--paper);color:var(--ink);border-bottom:9px solid var(--green);border-radius:5px;font-size:19px;font-weight:800;transition:transform .1s}
+.go:active{transform:scale(.97)}.go:disabled{opacity:.6}
+#title .go{margin-top:auto}
+#keys{align-self:center;margin-top:14px;text-align:center;opacity:.85}
+#load{position:absolute;inset:0;display:grid;place-items:center;background:#04110d;font:500 22px var(--serif);text-align:center;padding:30px}
+
+/* seat card: the station nameplate */
+.plate{background:var(--paper);color:var(--ink);text-align:center;border-radius:5px;padding:18px 16px 14px;position:relative}
+.plate b{display:block;font:800 clamp(30px,10.5vw,50px)/1.05 var(--sans);letter-spacing:-.03em;word-break:keep-all}
+.plate span{display:block;font-weight:700;font-size:15px;margin-top:6px}
+.plate::after{content:"";display:block;height:9px;background:var(--green);margin:13px -16px -14px;border-radius:0 0 5px 5px}
+#card{position:absolute;left:24px;right:24px;top:calc(30px + var(--t));max-width:440px;margin:auto;pointer-events:none;animation:drop .55s .28s cubic-bezier(.15,1.2,.35,1) both}
+@keyframes drop{0%{opacity:0;transform:translateY(-34px)}100%{opacity:1;transform:none}}
+#cPts{font:800 46px/1 var(--sans);color:var(--gold);text-align:center;margin-top:20px;text-shadow:0 2px 20px #000c;animation:rise2 .5s .62s cubic-bezier(.2,1.6,.4,1) both}
+#cWhy{text-align:center;font-weight:700;margin-top:6px;text-shadow:0 1px 8px #000;animation:rise2 .4s .75s both}
+#cLine{pointer-events:none;position:absolute;left:26px;right:26px;bottom:calc(34px + var(--b));text-align:center;font:500 21px/1.4 var(--serif);text-shadow:0 1px 14px #000,0 0 4px #000;animation:rise2 .7s 1.05s both;text-wrap:balance}
+@keyframes rise2{0%{opacity:0;transform:scale(.7)}100%{opacity:1;transform:none}}
+
+/* results */
+#over{overflow-y:auto;touch-action:pan-y;background:linear-gradient(#04110d00,#04110d40 24%,#04110df2 52%);animation:fade .45s both}
+@keyframes fade{0%{opacity:0}}
+#over>div{width:100%;max-width:440px;margin:auto auto 0}
+#over h2{font:700 34px/1.05 var(--serif);letter-spacing:-.03em;margin-bottom:14px;text-shadow:0 2px 20px #000}
+#over .plate b{font-size:30px}#over .plate{padding-top:12px}
+.sc{display:flex;align-items:baseline;gap:12px;margin:14px 0 6px;flex-wrap:wrap}
+#oScore{font:800 54px/1 var(--sans);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+#oBest{font-weight:700}#oBest.new{color:var(--ink);background:var(--gold);padding:5px 10px 3px;border-radius:4px}
+dl{display:flex;gap:22px;font-size:14px;margin-bottom:12px}dl div{display:flex;gap:6px}dt{opacity:.75}dd{font-weight:800}
+#oMet{font-size:14px;font-weight:700;margin-bottom:6px}
+#met{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-bottom:16px}
+#met figure{text-align:center}#met canvas{width:100%;display:block;background:#12201a;border-radius:5px}#met .got canvas{background:#1d5c43}
+#met figcaption{font-size:11px;line-height:1.15;margin-top:4px;height:2.3em;opacity:.65}#met .got figcaption{opacity:1}
+#paused{background:#04110dd9;justify-content:center;gap:14px;align-items:center}
+#paused h2{font:700 44px/1 var(--serif);margin-bottom:12px}
+#paused .alt{min-height:54px;width:100%;max-width:440px;border:2px solid rgba(244,246,239,.45);border-radius:5px}
+@media(max-height:700px){#met figcaption{display:none}#over h2{font-size:28px;margin-bottom:10px}#oScore{font-size:44px}}
+@media(min-aspect-ratio:1/1){#title{background:linear-gradient(90deg,#04110de6,#04110d00 62%);width:100%}#title h1{font-size:min(15vh,92px)}.go{align-self:flex-start}#keys{align-self:flex-start}#over>div{margin:auto 0 auto auto}#over{background:linear-gradient(90deg,#04110d00 35%,#04110df0 66%)}#card{right:auto;width:340px;margin:0 4vw}#cLine{left:30%}#met{grid-template-columns:repeat(12,minmax(0,1fr))}#met figcaption{display:none}}
+@media(min-aspect-ratio:1/1) and (max-height:480px){#over{padding-block:12px}#over h2{font-size:24px;margin-bottom:8px}#over .plate{padding-top:8px}#over .plate b{font-size:24px}.sc{margin:8px 0 2px}#oScore{font-size:36px}dl{margin-bottom:6px}#met{margin-bottom:10px}#over .go{min-height:54px}#title h1{margin:8px 0 10px}#title .go{width:300px}#cPts{font-size:34px;margin-top:10px}}
+@media(prefers-reduced-motion:reduce){.pop,#card,#cPts,#cWhy,#cLine,#over{animation-duration:.01s;animation-delay:0s}.pop{animation:none}#seat.near{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="view" aria-label="3D view of a subway carriage"></canvas>
+
+<div id="hud" class="off">
+  <div id="line"><div id="dots"></div><div id="train"></div></div>
+  <div id="next"><b id="stop">서초</b><span id="stopEn">Seocho</span><span id="seat"></span></div>
+  <div id="big"><div id="score">0</div><div id="mult">×1</div></div>
+  <button id="pause" aria-label="Pause"></button>
+</div>
+<div id="pops"></div>
+<div id="hint"><i></i><span id="hintT">Swipe left or right</span></div>
+<div id="say" role="status"></div>
+<div id="card" hidden><div class="plate"><b id="cKo"></b><span id="cEn"></span></div><div id="cPts"></div><div id="cWhy"></div></div>
+<div id="cLine" hidden></div>
+
+<section id="title" class="full">
+  <div class="rail">홍대입구행 막차</div>
+  <h1>to hongdae ipgu</h1>
+  <p>Last train home. One empty seat.<br>Just walk to it.</p>
+  <button id="start" class="go" disabled>Board the train</button>
+  <p id="keys">Swipe to move, hop and duck</p>
+</section>
+
+<section id="over" class="full sheet" hidden><div>
+  <h2>They saved you a seat.</h2>
+  <div class="plate"><b id="oKo"></b><span><span id="oEn" style="display:inline;margin:0"></span>, <span id="oLeft" style="display:inline;margin:0"></span></span></div>
+  <div class="sc"><div id="oScore">0</div><div id="oBest"></div></div>
+  <dl><div><dt>Seats</dt><dd id="oSeats"></dd></div><div><dt>Close calls</dt><dd id="oClose"></dd></div><div><dt>Walked</dt><dd id="oDist"></dd></div></dl>
+  <div id="oMet"></div><div id="met"></div>
+  <button id="again" class="go" style="display:block">Restart</button>
+</div></section>
+
+<section id="paused" class="full" hidden>
+  <h2>Doors open</h2>
+  <button id="resume" class="go">Keep walking</button>
+  <button id="restart" class="alt">Restart</button>
+  <button id="sound" class="alt">Sound on</button>
+</section>
+
+<div id="load">The last train is arriving</div>
+<script>
+addEventListener('error', function (e) { var l = document.getElementById('load'); if (l && !l.hidden) l.textContent = 'This phone could not start the 3D view. Try Chrome or Safari, up to date. (' + (e.message || 'a file did not load') + ')'; }, true);
+</script>
+<script src="vendor/three.min.js"></script>
+<script src="src/core.js"></script>
+<script src="src/audio.js"></script>
+<script src="src/people.js"></script>
+<script src="src/train.js"></script>
+<script src="src/game.js"></script>
+</body>
+</html>
